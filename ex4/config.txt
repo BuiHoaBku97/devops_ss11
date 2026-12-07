@@ -1,0 +1,37 @@
+http {
+    # ... các cấu hình mặc định khác của Nginx ...
+
+    # 1. Cho phép upload file tối đa 10MB (Mặc định của Nginx là 1MB)
+    client_max_body_size 10M;
+
+    # 2. Bật tính năng nén Gzip để giảm dung lượng tải trang
+    gzip on;
+    
+    # Nén cả các request đi qua Proxy/Load Balancer
+    gzip_proxied any;
+    
+    # Mức độ nén từ 1 (nhanh nhất, nén ít) đến 9 (chậm nhất, tốn CPU, nén tối đa). 
+    # Mức 5 hoặc 6 là điểm cân bằng tốt nhất giữa CPU và băng thông.
+    gzip_comp_level 6;
+    
+    # Chỉ nén những file có dung lượng lớn hơn 1KB (file quá nhỏ nén sẽ làm tăng dung lượng do header)
+    gzip_min_length 1024;
+    
+    # Thêm header "Vary: Accept-Encoding" để các hệ thống Cache (CDN, Proxy) lưu đúng bản nén và bản gốc
+    gzip_vary on;
+
+    # Danh sách các định dạng file sẽ được nén (text/html luôn được nén mặc định khi bật gzip on)
+    gzip_types 
+        text/plain 
+        text/css 
+        text/javascript 
+        application/javascript 
+        application/json 
+        application/xml 
+        image/svg+xml;
+}
+
+##----
+sudo nginx -t
+systemctl reload nginx
+## ko dùng systemctl restart nginx. Vì nó dừng đột ngột (kill) toàn bộ tiến trình Nginx cũ, sau đó mới khởi động lại tiến trình mới. Do đó sẽ có 1 thời gian chết khi chuyển đổi setting
